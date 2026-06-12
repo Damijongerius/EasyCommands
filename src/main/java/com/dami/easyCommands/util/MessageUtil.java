@@ -1,4 +1,4 @@
-package com.dami.easyCommands.Util;
+package com.dami.easyCommands.util;
 
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.command.CommandSender;
