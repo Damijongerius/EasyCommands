@@ -2,6 +2,8 @@ package com.dami.easyCommands.core;
 
 import com.dami.easyCommands.annotations.SubCommand;
 import com.dami.easyCommands.annotations.SubCommandTab;
+import com.dami.easyCommands.internal.CommandNode;
+import com.dami.easyCommands.internal.SubCommandInfo;
 import org.bukkit.command.CommandSender;
 
 import java.lang.reflect.Method;
@@ -468,7 +470,7 @@ public abstract class ShardableCommand extends BaseCommand {
         gui.open(player);
     }
 
-    private java.util.Map<String, com.dami.easyCommands.internal.CommandNode> getNodesForPath(String path) {
+    public java.util.Map<String, com.dami.easyCommands.internal.CommandNode> getNodesForPath(String path) {
         if (path.isEmpty()) return root;
         String[] parts = path.split(" ");
         java.util.Map<String, com.dami.easyCommands.internal.CommandNode> current = root;
@@ -478,6 +480,18 @@ public abstract class ShardableCommand extends BaseCommand {
             current = nextNode.nodes;
         }
         return current;
+    }
+
+    public com.dami.easyCommands.internal.CommandNode getSubCommandNode(String... path) {
+        if (path == null || path.length == 0) return null;
+        java.util.Map<String, com.dami.easyCommands.internal.CommandNode> current = root;
+        com.dami.easyCommands.internal.CommandNode lastNode = null;
+        for (String part : path) {
+            lastNode = current.get(part);
+            if (lastNode == null) return null;
+            current = lastNode.nodes;
+        }
+        return lastNode;
     }
 
     public void RegisterSubCommandClass(ICommand command){
@@ -545,5 +559,39 @@ public abstract class ShardableCommand extends BaseCommand {
                 insertTabComplete(path, method, tab, commandClass);
             }
         }
+    }
+
+    public void insertCommand(String[] path,Method method, SubCommand sub, Object owner){
+        CommandNode commandNode = root.computeIfAbsent(path[0], k -> new CommandNode());
+        SubCommandInfo command = new SubCommandInfo(method, owner, sub.weight(), sub.permission(), sub.maxArgs(), 
+                sub.aliases(), sub.description(), sub.usage(), sub.senderType(), sub.completions());
+        String[] newPath = new String[path.length - 1];
+        System.arraycopy(path, 1, newPath, 0, path.length - 1);
+        commandNode.insertCommand(newPath, command);
+        for (String alias : sub.aliases()) {
+            String[] aliasPath = new String[path.length];
+            System.arraycopy(path, 0, aliasPath, 0, path.length - 1);
+            aliasPath[path.length - 1] = alias;
+            CommandNode aliasCommandNode = root.computeIfAbsent(aliasPath[0], k -> new CommandNode());
+            String[] newAliasPath = new String[aliasPath.length - 1];
+            System.arraycopy(aliasPath, 1, newAliasPath, 0, aliasPath.length - 1);
+            aliasCommandNode.insertCommand(newAliasPath, command);
+        }
+    }
+
+    protected void insertTabComplete(String[] path, Method method, SubCommandTab tab, Object owner) {
+        CommandNode commandNode = root.computeIfAbsent(path[0], k -> new CommandNode());
+        com.dami.easyCommands.internal.TabCompleteInfo tabComplete = new com.dami.easyCommands.internal.TabCompleteInfo(method, owner, tab.permission(), tab.priority());
+        String[] newPath = new String[path.length - 1];
+        System.arraycopy(path, 1, newPath, 0, path.length - 1);
+        commandNode.insertTabComplete(newPath, tabComplete);
+    }
+
+    protected void insertTabComplete(String[] path, Method method, Object owner, String tabPermission, int tabPriority) {
+        CommandNode commandNode = root.computeIfAbsent(path[0], k -> new CommandNode());
+        com.dami.easyCommands.internal.TabCompleteInfo tabComplete = new com.dami.easyCommands.internal.TabCompleteInfo(method, owner, tabPermission, tabPriority);
+        String[] newPath = new String[path.length - 1];
+        System.arraycopy(path, 1, newPath, 0, path.length - 1);
+        commandNode.insertTabComplete(newPath, tabComplete);
     }
 }

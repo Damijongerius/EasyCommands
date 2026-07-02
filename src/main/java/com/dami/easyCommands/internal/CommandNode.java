@@ -17,6 +17,10 @@ public class CommandNode {
         return subCommandInfo;
     }
 
+    public void setSubCommandInfo(SubCommandInfo subCommandInfo) {
+        this.subCommandInfo = subCommandInfo;
+    }
+
     public void insertCommand(String[] path, SubCommandInfo command){
         if(path.length == 0){
             this.subCommandInfo = command;
