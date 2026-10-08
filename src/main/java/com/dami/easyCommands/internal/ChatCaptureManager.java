@@ -60,9 +60,7 @@ public class ChatCaptureManager implements Listener {
 
         Plugin plugin = Bukkit.getPluginManager().getPlugin("EpicKingdom");
         if (plugin != null) {
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                player.performCommand(command + " " + message);
-            });
+            player.getScheduler().run(plugin, task -> player.performCommand(command + " " + message), null);
         } else {
             player.performCommand(command + " " + message);
         }

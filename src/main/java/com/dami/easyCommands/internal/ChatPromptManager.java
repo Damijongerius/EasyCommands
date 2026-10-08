@@ -42,8 +42,8 @@ public class ChatPromptManager implements Listener {
             java.util.List<String> queuedMessages = withheldMessages.remove(playerId);
             String message = event.getMessage();
             
-            // Execute on main thread
-            Bukkit.getScheduler().runTask(providingPlugin, () -> {
+            // Execute on the player's region thread (main thread on Paper)
+            player.getScheduler().run(providingPlugin, task -> {
                 responseConsumer.accept(message);
                 
                 if (queuedMessages != null && !queuedMessages.isEmpty() && player.isOnline()) {
@@ -52,7 +52,7 @@ public class ChatPromptManager implements Listener {
                         player.sendMessage(msg);
                     }
                 }
-            });
+            }, null);
         }
     }
 

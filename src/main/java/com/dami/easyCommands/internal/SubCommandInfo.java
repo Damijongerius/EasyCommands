@@ -372,7 +372,7 @@ public class SubCommandInfo {
 
             if (isAsync) {
                 org.bukkit.plugin.Plugin plugin = org.bukkit.Bukkit.getPluginManager().getPlugin("EpicKingdom");
-                org.bukkit.Bukkit.getScheduler().runTaskAsynchronously(plugin, execution);
+                org.bukkit.Bukkit.getAsyncScheduler().runNow(plugin, task -> execution.run());
             } else {
                 execution.run();
             }

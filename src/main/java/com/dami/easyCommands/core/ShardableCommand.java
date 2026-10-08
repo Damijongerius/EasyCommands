@@ -73,9 +73,7 @@ public abstract class ShardableCommand extends BaseCommand {
     private void runCommandNextTick(org.bukkit.entity.Player player, String command) {
         org.bukkit.plugin.Plugin plugin = org.bukkit.Bukkit.getPluginManager().getPlugin("EpicKingdom");
         if (plugin != null && plugin.isEnabled()) {
-            org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
-                player.performCommand(command);
-            });
+            player.getScheduler().run(plugin, task -> player.performCommand(command), null);
         } else {
             player.performCommand(command);
         }
