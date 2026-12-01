@@ -266,6 +266,14 @@ public class CommandNode {
             return commandNode.getTabComplete(newPath, sender, capturedWildcards);
         }
 
+        if (tabCompleteInfo != null) {
+            return tabCompleteInfo.getTabComplete(sender, path, wildcards);
+        }
+
+        if (subCommandInfo != null) {
+            return subCommandInfo.getTabComplete(sender, path, wildcards);
+        }
+
         return null;
     }
 
